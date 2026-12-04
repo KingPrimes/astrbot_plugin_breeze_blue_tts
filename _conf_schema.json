@@ -1,0 +1,226 @@
+{
+  "api_key": {
+    "description": "Breeze Blue API Key",
+    "type": "string",
+    "secret": true,
+    "default": "",
+    "hint": "留空时使用环境变量 BREEZE_API_KEY。"
+  },
+  "voice_id": {
+    "description": "全局默认音色 ID",
+    "type": "string",
+    "default": "",
+    "hint": "也可在 Breeze Blue TTS 视图的「设置」中搜索音色库并选择。会话音色优先。"
+  },
+  "model_id": {
+    "description": "模型 ID",
+    "type": "string",
+    "default": "",
+    "hint": "留空时由 Breeze Blue 自动选择。"
+  },
+  "language_code": {
+    "description": "合成语言",
+    "type": "string",
+    "default": "",
+    "hint": "填写两字母语言代码，例如 zh 或 en。留空时由服务端自动选择。"
+  },
+  "instructions": {
+    "description": "默认表演指令",
+    "type": "text",
+    "default": "",
+    "hint": "例如「温柔、稍慢地说」。单次工具调用或试听填写的指令优先。"
+  },
+  "command_admin_only": {
+    "description": "仅允许管理员使用朗读命令",
+    "type": "bool",
+    "default": false
+  },
+  "tool_admin_only": {
+    "description": "仅允许管理员触发 LLM 语音工具",
+    "type": "bool",
+    "default": false
+  },
+  "group_voice_admin_only": {
+    "description": "群聊中仅允许管理员修改会话音色",
+    "type": "bool",
+    "default": true
+  },
+  "voice_settings": {
+    "description": "合成声音",
+    "type": "object",
+    "items": {
+      "speed": {
+        "description": "语速倍率",
+        "type": "float",
+        "default": 1.0,
+        "slider": { "min": 0.5, "max": 2.0, "step": 0.05 },
+        "hint": "1.0 为原速，调整语速不会改变音高。"
+      },
+      "volume": {
+        "description": "音量倍率",
+        "type": "float",
+        "default": 1.0,
+        "slider": { "min": 0.01, "max": 2.0, "step": 0.01 },
+        "hint": "1.0 为原音量。调到 1.0 以上可能导致音频削波。"
+      },
+      "guidance_scale": {
+        "description": "表演指令强度",
+        "type": "float",
+        "default": 4.0,
+        "slider": { "min": 1.0, "max": 10.0, "step": 0.1 },
+        "hint": "提供表演指令时生效，数值越高越贴近指令。"
+      },
+      "speaker_boost": {
+        "description": "音色相似度增强",
+        "type": "string",
+        "default": "auto",
+        "options": ["auto", "enabled", "disabled"],
+        "labels": ["由 Breeze Blue 自动决定", "启用", "关闭"],
+        "hint": "同时提供表演指令且指令强度大于 1.0 时，Breeze Blue 优先应用指令强度。"
+      }
+    }
+  },
+  "entry_points": {
+    "description": "聊天入口",
+    "type": "object",
+    "collapsed": true,
+    "items": {
+      "command_enabled": {
+        "description": "启用 /btts 朗读命令",
+        "type": "bool",
+        "default": true
+      },
+      "tool_enabled": {
+        "description": "启用 LLM 语音工具",
+        "type": "bool",
+        "default": true
+      }
+    }
+  },
+  "output": {
+    "description": "输出格式",
+    "type": "object",
+    "items": {
+      "chat_format": {
+        "description": "聊天语音输出格式",
+        "type": "string",
+        "default": "wav",
+        "options": ["wav", "wav_24000", "mp3", "mp3_24000_64", "mp3_24000_96", "mp3_24000_128", "mp3_24000_160"],
+        "labels": ["WAV（默认）", "WAV · 24 kHz", "MP3", "MP3 · 24 kHz / 64 kbps", "MP3 · 24 kHz / 96 kbps", "MP3 · 24 kHz / 128 kbps", "MP3 · 24 kHz / 160 kbps"],
+        "hint": "应用于 /btts 和 LLM 语音工具。消息平台可按自身要求重新编码。"
+      },
+      "preview_format": {
+        "description": "网页试听输出格式",
+        "type": "string",
+        "default": "mp3",
+        "options": ["mp3", "mp3_24000_64", "mp3_24000_96", "mp3_24000_128", "mp3_24000_160", "wav", "wav_24000", "flac", "flac_24000", "aac", "aac_24000_128", "opus"],
+        "labels": ["MP3（默认）", "MP3 · 24 kHz / 64 kbps", "MP3 · 24 kHz / 96 kbps", "MP3 · 24 kHz / 128 kbps", "MP3 · 24 kHz / 160 kbps", "WAV", "WAV · 24 kHz", "FLAC", "FLAC · 24 kHz", "AAC", "AAC · 24 kHz / 128 kbps", "Opus（Ogg）"],
+        "hint": "FLAC、AAC 和 Opus 的播放支持取决于浏览器。"
+      }
+    }
+  },
+  "text_limits": {
+    "description": "文本长度与分段",
+    "type": "object",
+    "collapsed": true,
+    "items": {
+      "segment_chars": {
+        "description": "每段聊天语音的最大字符数",
+        "type": "int",
+        "default": 1000,
+        "slider": { "min": 1, "max": 1000, "step": 1 },
+        "hint": "范围 1–1000。聊天文本上限为此值乘以最大分段数。"
+      },
+      "max_segments": {
+        "description": "每次聊天朗读的最大分段数",
+        "type": "int",
+        "default": 3,
+        "slider": { "min": 1, "max": 3, "step": 1 }
+      },
+      "preview_chars": {
+        "description": "每次网页试听的最大字符数",
+        "type": "int",
+        "default": 300,
+        "slider": { "min": 1, "max": 1000, "step": 1 },
+        "hint": "范围 1–1000。试听在一段内合成。"
+      }
+    }
+  },
+  "network": {
+    "description": "网络与并发",
+    "type": "object",
+    "collapsed": true,
+    "items": {
+      "connect_timeout": {
+        "description": "连接超时（秒）",
+        "type": "int",
+        "default": 15,
+        "slider": { "min": 1, "max": 300, "step": 1 },
+        "hint": "范围 1–300。实际值最多等于单次请求总超时。"
+      },
+      "request_timeout": {
+        "description": "单次请求总超时（秒）",
+        "type": "int",
+        "default": 120,
+        "slider": { "min": 1, "max": 300, "step": 1 },
+        "hint": "范围 1–300。单独应用到每次 Breeze Blue API 请求。"
+      },
+      "concurrency": {
+        "description": "最大同时合成任务数",
+        "type": "int",
+        "default": 2,
+        "slider": { "min": 1, "max": 8, "step": 1 },
+        "hint": "聊天和网页试听共享此上限，每个多段任务按顺序合成。"
+      },
+      "trust_env": {
+        "description": "使用进程环境代理",
+        "type": "bool",
+        "default": true,
+        "hint": "允许 HTTP 客户端读取 AstrBot 进程的代理环境配置。"
+      }
+    }
+  },
+  "audio_history": {
+    "description": "生成历史",
+    "type": "object",
+    "collapsed": true,
+    "items": {
+      "sources": {
+        "description": "保存音频的来源",
+        "type": "list",
+        "default": ["preview", "command", "tool"],
+        "options": ["preview", "command", "tool"],
+        "labels": ["WebUI 试听", "聊天命令 /btts", "LLM 语音工具"],
+        "render_type": "checkbox",
+        "hint": "此项控制新生成的音频，取消全部勾选可暂停归档。"
+      },
+      "max_items": {
+        "description": "最多保留的音频段数",
+        "type": "int",
+        "default": 50,
+        "slider": { "min": 1, "max": 500, "step": 1 },
+        "hint": "范围 1–500。超出上限时删除较早的归档。"
+      },
+      "max_mib": {
+        "description": "历史最多占用空间（MiB）",
+        "type": "int",
+        "default": 256,
+        "slider": { "min": 8, "max": 2048, "step": 1 },
+        "hint": "范围 8–2048。超出上限时删除较早的归档。"
+      }
+    }
+  },
+  "diagnostics": {
+    "description": "日志",
+    "type": "object",
+    "collapsed": true,
+    "items": {
+      "log_tool_content": {
+        "description": "在日志中记录 LLM 朗读文本和表演指令",
+        "type": "bool",
+        "default": true,
+        "hint": "关闭后，语音工具的 INFO 日志仍记录音色、模型、语速和音量等信息。"
+      }
+    }
+  }
+}

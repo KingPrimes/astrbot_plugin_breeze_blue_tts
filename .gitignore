@@ -1,0 +1,33 @@
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+/.coverage
+/.coverage.*
+/htmlcov/
+
+# Virtual environments and local environment variables
+/.venv/
+/venv/
+.env
+.env.*
+!.env.example
+
+# Build output
+/build/
+/dist/
+*.egg-info/
+
+# Local editor and OS files
+/.idea/
+/.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local AstrBot runtime data and logs
+/data/
+/audio_history/
+*.log

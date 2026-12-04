@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breeze Blue TTS</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <div>
+            <h1>Breeze Blue TTS</h1>
+          </div>
+        </div>
+        <button type="button" class="default-voice" data-open-view="settings">
+          <span class="muted">全局默认音色</span>
+          <strong id="default-voice">未设置</strong>
+        </button>
+      </header>
+
+      <nav class="tabs" aria-label="Breeze Blue TTS">
+        <button type="button" data-tab="audition" aria-controls="audition-view" aria-pressed="true">音色试听</button>
+        <button type="button" data-tab="history" aria-controls="history-view" aria-pressed="false">生成历史</button>
+        <button type="button" data-tab="settings" aria-controls="settings-view" aria-pressed="false">设置</button>
+      </nav>
+
+      <div id="audition-view">
+        <div id="connection" class="notice" hidden>
+          <span>请先配置 Breeze Blue API Key。</span>
+          <button type="button" data-open-view="settings">打开设置</button>
+        </div>
+        <p id="state-status" class="notice" role="status" hidden></p>
+        <div class="workspace">
+          <section class="library-section" aria-labelledby="catalog-title">
+            <h2 id="catalog-title">音色库</h2>
+            <div id="catalog"></div>
+          </section>
+          <section class="studio" aria-labelledby="preview-title">
+            <div class="section-heading">
+              <h2 id="preview-title">合成试听</h2>
+              <span class="format" id="preview-format" aria-label="试听输出格式"></span>
+            </div>
+            <div class="chosen-voice">
+              <div class="voice-info">
+                <span class="muted">当前音色</span>
+                <strong id="selected-name">请选择音色</strong>
+                <small id="selected-detail"></small>
+              </div>
+              <button id="save-button" type="button" disabled>设为默认</button>
+            </div>
+            <details class="manual-voice">
+              <summary>按 ID 选择音色</summary>
+              <label class="sr-only" for="voice-id">音色 ID</label>
+              <input id="voice-id" maxlength="128" placeholder="输入音色 ID" autocomplete="off">
+            </details>
+            <form id="preview-form">
+              <div class="field">
+                <label for="text">试听文本</label>
+                <textarea id="text" required rows="5" aria-describedby="preview-limit">你好，这是一段 Breeze Blue TTS 的试听语音。</textarea>
+                <small id="preview-limit" class="counter"></small>
+              </div>
+              <div class="field">
+                <label for="instructions">表演指令 <span class="muted optional">可选</span></label>
+                <textarea id="instructions" rows="2" maxlength="500" placeholder="例如：温柔、稍慢地说"></textarea>
+              </div>
+              <div class="actions">
+                <button class="primary" id="preview-button" disabled><span class="play-icon" aria-hidden="true"></span>生成试听</button>
+              </div>
+            </form>
+            <p id="status" class="notice" role="status" hidden></p>
+            <audio id="audio" controls preload="metadata" aria-label="试听语音" hidden></audio>
+          </section>
+        </div>
+      </div>
+
+      <section id="history-view" class="history" aria-labelledby="history-title" hidden>
+        <div class="section-heading">
+          <h2 id="history-title">生成历史</h2>
+          <div class="history-toolbar">
+            <select id="history-source" aria-label="音频来源">
+              <option value="">全部来源</option>
+              <option value="preview">WebUI 试听</option>
+              <option value="command">聊天命令 /btts</option>
+              <option value="tool">LLM 工具</option>
+            </select>
+            <button id="history-refresh" type="button">刷新</button>
+          </div>
+        </div>
+        <p id="history-status" class="notice" role="status" hidden></p>
+        <ul id="history-items" class="history-items"></ul>
+        <audio id="history-audio" controls preload="metadata" aria-label="历史音频" hidden></audio>
+      </section>
+
+      <section id="settings-view" aria-labelledby="settings-title" hidden>
+        <div class="section-heading">
+          <h2 id="settings-title">插件设置</h2>
+          <button id="settings-retry" type="button" hidden>重新加载</button>
+        </div>
+        <p id="settings-status" class="notice" role="status" hidden></p>
+        <p id="settings-reload" class="notice warning" role="status" hidden>部分运行设置将在 AstrBot 中重载插件后生效。</p>
+        <form id="settings-form" hidden>
+          <div class="settings-layout">
+            <nav id="settings-nav" class="settings-nav" aria-label="设置分组"></nav>
+            <div id="settings-fields"></div>
+          </div>
+          <div class="settings-actions">
+            <span id="settings-dirty" class="muted" aria-live="polite"></span>
+            <button id="settings-reset" type="button" disabled>撤销修改</button>
+            <button id="settings-save" class="primary" disabled>保存设置</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <dialog id="voice-picker" aria-labelledby="picker-title">
+      <div class="section-heading">
+        <h2 id="picker-title">选择默认音色</h2>
+        <form method="dialog"><button type="submit" class="close-button" aria-label="关闭" title="关闭">×</button></form>
+      </div>
+      <div id="picker-catalog"></div>
+    </dialog>
+
+    <template id="voice-catalog">
+      <form class="catalog-controls">
+        <div class="search-box">
+          <input type="search" maxlength="120" aria-label="搜索音色" placeholder="搜索音色名称或关键词" autocomplete="off">
+        </div>
+        <select aria-label="筛选音色语言"><option value="">全部语言</option></select>
+        <button type="submit">搜索</button>
+      </form>
+      <p class="catalog-status notice" role="status" hidden></p>
+      <ul class="voices" aria-label="音色搜索结果"></ul>
+      <button class="load-more" type="button" hidden>加载更多</button>
+    </template>
+  </body>
+</html>

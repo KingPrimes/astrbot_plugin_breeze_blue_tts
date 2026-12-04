@@ -1,0 +1,19 @@
+name: astrbot_plugin_breeze_blue_tts
+display_name: Breeze Blue TTS
+desc: 通过 Breeze Blue 官方云服务发送聊天语音，支持会话音色和 WebUI 试听。
+version: v1.0.0
+author: KingPrimes
+repo: https://github.com/KingPrimes/astrbot_plugin_breeze_blue_tts.git
+astrbot_version: ">=4.30.0"
+category: media
+tags:
+  - TTS
+  - 语音合成
+  - 语音回复
+  - 音色试听
+  - Breeze Blue
+views:
+  - name: audition
+    target: plugin_page
+    title: Breeze Blue TTS
+    description: 搜索和筛选音色、合成试听、查看历史并修改插件设置
